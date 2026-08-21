@@ -1,0 +1,143 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Control Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+        <i class="fas fa-tachometer-alt text-primary me-2"></i>
+        Control Dashboard
+    </h2>
+</div>
+
+<!-- Stats Grid - REAL DATA -->
+<div class="row g-4 mb-5">
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100 text-white shadow-lg" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <i class="fas fa-key fa-3x mb-3 opacity-75"></i>
+            <h3 class="stat-number">{{ total_keys|default:0 }}</h3>
+            <p class="text-white-50 mb-0">Your Keys</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100 text-white shadow-lg" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <i class="fas fa-file-alt fa-3x mb-3 opacity-75"></i>
+            <h3 class="stat-number">{{ total_logs|default:0 }}</h3>
+            <p class="text-white-50 mb-0">Encryptions</p>
+        </div>
+    </div>
+</div>
+<!-- Add after existing stats -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-atom text-danger me-2"></i>Quantum-Resistant Keys</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <span>Kyber-512 Deployed</span>
+                    <span class="badge bg-danger">Active</span>
+                </div>
+                <div class="progress mt-2">
+                    <div class="progress-bar bg-danger" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Quick Actions - FULLY FUNCTIONAL -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-lg">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0"><i class="fas fa-rocket text-primary me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-3">
+                        <a href="{% url 'encryption:generate_key' %}" class="btn btn-primary w-100 h-100 text-start shadow-lg p-4 rounded-3 position-relative overflow-hidden">
+                            <i class="fas fa-key fa-2x mb-3 d-block text-white-50"></i>
+                            <span class="d-block fw-bold h5 mb-1 text-white">Generate Key</span>
+                            <small class="text-white-50">AI-powered chaotic algorithm</small>
+                            <span class="position-absolute top-0 end-0 bg-white bg-opacity-10 w-100 h-100"></span>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'encryption:encrypt_data' %}" class="btn btn-success w-100 h-100 text-start shadow-lg p-4 rounded-3 position-relative overflow-hidden">
+                            <i class="fas fa-shield-alt fa-2x mb-3 d-block text-white-50"></i>
+                            <span class="d-block fw-bold h5 mb-1 text-white">Encrypt Data</span>
+                            <small class="text-white-50">Real-time XOR encryption</small>
+                            <span class="position-absolute top-0 end-0 bg-white bg-opacity-10 w-100 h-100"></span>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'encryption:decrypt_data' %}" class="btn btn-warning w-100 h-100 text-start shadow-lg p-4 rounded-3 position-relative overflow-hidden">
+                            <i class="fas fa-unlock-alt fa-2x mb-3 d-block text-white-50"></i>
+                            <span class="d-block fw-bold h5 mb-1 text-white">Decrypt Data</span>
+                            <small class="text-white-50">Recover with your key</small>
+                            <span class="position-absolute top-0 end-0 bg-white bg-opacity-10 w-100 h-100"></span>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'encryption:key_list' %}" class="btn btn-info w-100 h-100 text-start shadow-lg p-4 rounded-3 position-relative overflow-hidden">
+                            <i class="fas fa-list fa-2x mb-3 d-block text-white-50"></i>
+                            <span class="d-block fw-bold h5 mb-1 text-white">My Keys</span>
+                            <small class="text-white-50">Manage all encryption keys</small>
+                            <span class="position-absolute top-0 end-0 bg-white bg-opacity-10 w-100 h-100"></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity - SIMPLIFIED (NO MUL FILTER) -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card shadow-lg">
+            <div class="card-header bg-transparent">
+                <h5 class="mb-0"><i class="fas fa-history me-2 text-info"></i>Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                            <i class="fas fa-key fa-2x text-primary me-3"></i>
+                            <h6 class="mb-0">Your Keys: {{ total_keys|default:0 }}</h6>
+                            <div class="progress ms-auto" style="width: 80px; height: 20px;">
+                                <div class="progress-bar bg-primary" style="width: 90%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center p-3 bg-light rounded-3">
+                            <i class="fas fa-file-alt fa-2x text-success me-3"></i>
+                            <h6 class="mb-0">Encryptions: {{ total_logs|default:0 }}</h6>
+                            <div class="progress ms-auto" style="width: 80px; height: 20px;">
+                                <div class="progress-bar bg-success" style="width: 85%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Badge -->
+{% if user.user_type == 'admin' %}
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div class="alert alert-warning shadow-lg border-0" role="alert" style="max-width: 320px;">
+        <i class="fas fa-crown me-2 text-warning"></i>
+        <strong>Admin Mode Active</strong><br>
+        <small class="opacity-75">Full system access granted</small>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

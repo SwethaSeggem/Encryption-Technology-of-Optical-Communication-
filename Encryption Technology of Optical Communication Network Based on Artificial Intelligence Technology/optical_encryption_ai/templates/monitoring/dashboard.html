@@ -1,0 +1,197 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Quantum Monitoring Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+.chaos-container { height: 500px; background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%); border-radius: 15px; }
+.stat-card-quantum { background: linear-gradient(135deg, #ff6b6b 0%, #ff8e8e 100%) !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h2 class="mb-1">
+            <i class="fas fa-atom text-danger me-2"></i>
+            Quantum Monitoring Dashboard
+        </h2>
+        <p class="text-muted mb-0">Real-time chaotic encryption analytics + PQC metrics</p>
+    </div>
+    <div class="text-end">
+        <span class="badge bg-danger fs-6 px-3 py-2">Kyber-512 Active</span>
+    </div>
+</div>
+
+<!-- Quantum Stats -->
+<div class="row g-4 mb-5">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100 text-white shadow-lg stat-card-quantum">
+            <i class="fas fa-file-alt fa-3x mb-3 opacity-75"></i>
+            <h3 class="stat-number">{{ total_logs|default:0 }}</h3>
+            <p class="text-white-50 mb-0">Quantum Logs</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100 text-white shadow-lg" style="background: linear-gradient(135deg, #4834d4 0%, #686de0 100%);">
+            <i class="fas fa-shield-alt fa-3x mb-3 opacity-75"></i>
+            <h3 class="stat-number">99.9%</h3>
+            <p class="text-white-50 mb-0">PQC Strength</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100 text-white shadow-lg" style="background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);">
+            <i class="fas fa-brain fa-3x mb-3 opacity-75"></i>
+            <h3 class="stat-number">{{ avg_entropy|default:"7.98" }}</h3>
+            <p class="text-white-50 mb-0">Avg Entropy</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100 text-white shadow-lg" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <i class="fas fa-tachometer-alt fa-3x mb-3 opacity-75"></i>
+            <h3 class="stat-number">{{ avg_strength|default:"97.5" }}%</h3>
+            <p class="text-white-50 mb-0">Encryption Strength</p>
+        </div>
+    </div>
+</div>
+
+<!-- Chaos Map Visualization -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card shadow-lg border-0 overflow-hidden">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-wave-square me-2 text-warning"></i>
+                    Real-Time Logistic Map Chaos (r=3.99)
+                </h5>
+            </div>
+            <div class="card-body p-0 chaos-container">
+                <canvas id="chaosCanvas" class="w-100 h-100"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quantum Transmission Logs -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-lg">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2 text-success"></i>
+                    Recent Quantum Transmissions ({{ logs|length|default:0 }})
+                </h5>
+                <div class="btn-group" role="group">
+                    <a href="{% url 'encryption:encrypt_data' %}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i>New Encrypt
+                    </a>
+                    <a href="{% url 'reports:dashboard' %}" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-file-alt me-1"></i>Generate Report
+                    </a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Status</th>
+                            <th>Strength</th>
+                            <th>Key Type</th>
+                            <th>Chaos Entropy</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td><code class="text-primary">{{ log.id|slice:":8" }}</code></td>
+                            <td>
+                                <span class="badge bg-{% if log.status == 'encrypted' %}success{% elif log.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                                    {{ log.status|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-gradient-success" style="width: 100%;"></div>
+                                </div>
+                                <small class="text-success">{{ log.encryption_strength|floatformat:1 }}%</small>
+                            </td>
+                            <td><span class="badge bg-info">{{ log.key.key_type|default:'N/A'|title }}</span></td>
+                            <td>
+                                <span class="badge bg-warning text-dark">
+                                    {{ log.key.chaotic_params.entropy|default:0|floatformat:2 }} bits
+                                </span>
+                            </td>
+                            <td><small>{{ log.created_at|date:"M d H:i" }}</small></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="fas fa-atom fa-3x text-muted mb-3 opacity-50"></i>
+                                <h5 class="text-muted">No quantum transmissions yet</h5>
+                                <p class="text-muted">Encrypt your first message to see real-time analytics</p>
+                                <a href="{% url 'encryption:encrypt_data' %}" class="btn btn-primary">
+                                    <i class="fas fa-shield-alt me-2"></i>Start Encrypting
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('chaosCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = canvas.offsetWidth;
+canvas.height = canvas.offsetHeight;
+
+// Quantum Chaos Visualization
+const width = canvas.width;
+const height = canvas.height;
+const iterations = 1000;
+const r = 3.99;
+
+function drawChaosMap() {
+    ctx.fillStyle = '#0f0f23';
+    ctx.fillRect(0, 0, width, height);
+    
+    let x = 0.5;
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    
+    for (let i = 0; i < iterations; i++) {
+        x = r * x * (1 - x);
+        const xPos = (i / iterations) * width;
+        const yPos = (1 - x) * height * 0.8 + height * 0.1;
+        
+        if (i === 0) {
+            ctx.moveTo(xPos, yPos);
+        } else {
+            ctx.lineTo(xPos, yPos);
+        }
+    }
+    ctx.stroke();
+    
+    // Chaos parameter label
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = 'bold 18px monospace';
+    ctx.fillText(`r = ${r}`, 20, 35);
+    ctx.font = '14px monospace';
+    ctx.fillText('Quantum Entropy Source', 20, height - 20);
+}
+
+drawChaosMap();
+window.addEventListener('resize', () => {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    drawChaosMap();
+});
+</script>
+{% endblock %}

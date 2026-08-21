@@ -1,0 +1,36 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}AI Optical Encryption{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row align-items-center min-vh-100">
+        <div class="col-lg-6">
+            <div class="hero-content">
+                <h1 class="display-4 fw-bold mb-4 text-white">
+                    AI-Powered <span class="text-warning">Optical</span> 
+                    Encryption System
+                </h1>
+                <p class="lead mb-4 text-white-50">
+                    Advanced chaotic secure communication using artificial intelligence 
+                    and external cavity optical feedback.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg px-5">
+                        <i class="fas fa-sign-in-alt me-2"></i>Get Started
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-light btn-lg px-5">
+                        Create Account
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="hero-image text-center">
+                <i class="fas fa-shield-alt fa-10x text-white opacity-25"></i>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags static %}
+
+{% block title %}Chaotic Decryption{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient-warning text-white text-center py-4">
+                <i class="fas fa-unlock-alt fa-3x mb-3"></i>
+                <h3 class="mb-0">Chaotic Decryption Engine</h3>
+                <p class="mb-0 opacity-90">Recover your original data with the correct encryption key</p>
+            </div>
+
+            <div class="card-body p-5">
+
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Display form errors if any -->
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger alert-dismissible fade show">
+                        <strong>Error:</strong>
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+
+                <!-- Decryption Form -->
+                <form method="post" class="mb-5" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.encrypted_data.errors %}
+                        <div class="alert alert-danger">
+                            <strong>Encrypted Data:</strong>
+                            {% for error in form.encrypted_data.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="{{ form.encrypted_data.id_for_label }}" class="form-label">Encrypted Data <span class="text-danger">*</span></label>
+                        <textarea class="form-control form-control-lg" name="encrypted_data" id="{{ form.encrypted_data.id_for_label }}" rows="5" placeholder="Paste encrypted data (Base64 format)..." required></textarea>
+                        <small class="text-muted">Paste your Base64-encoded encrypted message here</small>
+                    </div>
+
+                    {% if form.key.errors %}
+                        <div class="alert alert-danger">
+                            <strong>Decryption Key:</strong>
+                            {% for error in form.key.errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="mb-4">
+                        <label for="{{ form.key.id_for_label }}" class="form-label">Select Decryption Key <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-lg" name="key" id="{{ form.key.id_for_label }}" required>
+                            <option value="">-- Select Key for Decryption --</option>
+                            {% for value, label in form.key.field.choices %}
+                                {% if value %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Choose the same key that was used during encryption</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-warning btn-lg w-100 shadow-lg">
+                        <i class="fas fa-unlock me-2"></i>🔓 Decrypt Now
+                    </button>
+                </form>
+
+                <!-- Successfully Decrypted Data Display -->
+                {% if success and decrypted_data %}
+                <div class="mt-5 p-4 rounded-3 bg-success bg-opacity-10 border border-success">
+                    <h5 class="text-success mb-3">
+                        <i class="fas fa-check-circle me-2"></i>Decrypted Data
+                    </h5>
+                    <div class="alert alert-light border">
+                        <p class="mb-0 text-dark"><strong>Original Message:</strong></p>
+                        <div class="mt-2 p-3 bg-white rounded border" style="word-break: break-all;">
+                            <code>{{ decrypted_data }}</code>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 text-muted small">
+                        <p class="mb-1"><strong>🔑 Key Used:</strong> {{ key_used.get_key_type_display }} ({{ key_used.id|truncatechars:12 }})</p>
+                        <p class="mb-0"><strong>⏰ Timestamp:</strong> {{ key_used.created_at|date:"Y-m-d H:i:s" }}</p>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="{% url 'encryption:decrypt_data' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-arrow-left me-2"></i>Decrypt Another
+                        </a>
+                        <a href="{% url 'core:dashboard' %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-home me-2"></i>Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Decryption Information -->
+                <div class="mt-5 p-3 rounded-3 bg-light border">
+                    <h5 class="mb-3">How Decryption Works</h5>
+                    <ol class="ps-3 small">
+                        <li><strong>Encrypted Data:</strong> Paste your Base64-encoded encrypted message.</li>
+                        <li><strong>Select Key:</strong> Choose the same AI encryption key used during encryption.</li>
+                        <li><strong>XOR Reversal:</strong> The same chaotic key pattern reverses the encryption.</li>
+                        <li><strong>Result:</strong> Original plaintext data is recovered and displayed.</li>
+                        <li><strong>Logging:</strong> All decryption activities are recorded for security.</li>
+                    </ol>
+                </div>
+
+                <!-- Key Selection Tips -->
+                <div class="mt-4 p-3 rounded-3 bg-info bg-opacity-10 border border-info">
+                    <h6 class="text-info mb-2">
+                        <i class="fas fa-lightbulb me-2"></i>Tips for Successful Decryption
+                    </h6>
+                    <ul class="mb-0 small ps-3">
+                        <li>✓ Use the <strong>exact same key</strong> that was used for encryption</li>
+                        <li>✓ Ensure the encrypted data is <strong>complete and uncorrupted</strong></li>
+                        <li>✓ The data must be in <strong>Base64 format</strong></li>
+                        <li>✓ Your key must be <strong>active and not expired</strong></li>
+                        <li>✓ All decryption attempts are logged for audit trails</li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

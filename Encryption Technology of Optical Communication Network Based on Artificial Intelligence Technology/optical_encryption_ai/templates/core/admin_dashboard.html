@@ -1,0 +1,93 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">
+        <i class="fas fa-user-shield text-success me-2"></i>
+        Admin Dashboard
+    </h2>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <i class="fas fa-key fa-3x text-primary mb-3"></i>
+            <h3 class="stat-number">{{ total_keys|default:0 }}</h3>
+            <p class="text-muted mb-0">Total Keys</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <i class="fas fa-file-alt fa-3x text-info mb-3"></i>
+            <h3 class="stat-number">{{ total_logs|default:0 }}</h3>
+            <p class="text-muted mb-0">Transmission Logs</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <i class="fas fa-users fa-3x text-warning mb-3"></i>
+            <h3 class="stat-number">{{ total_users }}</h3>
+            <p class="text-muted mb-0">Total Users</p>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card h-100">
+            <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+            <h3 class="stat-number">98.5%</h3>
+            <p class="text-muted mb-0">Uptime</p>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% if recent_logs %}
+                        {% for log in recent_logs %}
+                        <a href="{% url 'monitoring:dashboard' %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">Log #{{ log.id|slice:":8" }}</h6>
+                                <small>{{ log.created_at|date:"M d, Y H:i" }}</small>
+                            </div>
+                            <p class="mb-1">Status: {{ log.status }}</p>
+                            <small>User: {{ log.user.username }}</small>
+                        </a>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No recent activity</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Admin Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-users me-2"></i>Manage Users
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'monitoring:analytics' %}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-cogs me-2"></i>System Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

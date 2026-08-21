@@ -1,0 +1,76 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Key Detail{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-key me-2"></i>{{ key.get_key_type_display }} Key
+                    </h4>
+                    <span class="badge bg-light text-dark fs-6">{{ key.id|slice:":8" }}</span>
+                </div>
+            </div>
+            <div class="card-body p-5">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-user-circle text-primary me-2"></i>Owner</h6>
+                        <p class="fw-bold">{{ key.user.username }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-calendar text-primary me-2"></i>Created</h6>
+                        <p>{{ key.created_at|date:"M d, Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-clock text-primary me-2"></i>Expires</h6>
+                        <p>{{ key.expires_at|date:"M d, Y H:i" }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-chart-line text-primary me-2"></i>Strength</h6>
+                        <div class="progress mb-2" style="height: 20px;">
+                            <div class="progress-bar bg-success" style="width: 98%">98%</div>
+                        </div>
+                        <small>Entropy: {{ key.chaotic_params.entropy|floatformat:2 }}</small>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h6><i class="fas fa-code text-primary me-2"></i>Key Sequence (256 bits)</h6>
+                    <div class="bg-dark text-light p-4 rounded-3 key-preview" style="font-family: monospace; font-size: 0.85rem; word-break: break-all; max-height: 200px; overflow-y: auto;">
+                        {{ key.digital_sequence }}
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary copy-full-key" data-key="{{ key.digital_sequence }}">
+                        <i class="fas fa-copy me-2"></i>Copy Full Key
+                    </button>
+                    <a href="{% url 'encryption:encrypt_data' %}" class="btn btn-success">
+                        <i class="fas fa-shield-alt me-2"></i>Encrypt Data
+                    </a>
+                    <a href="{% url 'encryption:key_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-list me-2"></i>Back to Keys
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelector('.copy-full-key').addEventListener('click', function() {
+    navigator.clipboard.writeText(this.dataset.key);
+    const original = this.innerHTML;
+    this.innerHTML = '<i class="fas fa-check me-2"></i>Key Copied!';
+    this.classList.replace('btn-outline-primary', 'btn-success');
+    setTimeout(() => {
+        this.innerHTML = original;
+        this.classList.replace('btn-success', 'btn-outline-primary');
+    }, 2000);
+});
+</script>
+{% endblock %}

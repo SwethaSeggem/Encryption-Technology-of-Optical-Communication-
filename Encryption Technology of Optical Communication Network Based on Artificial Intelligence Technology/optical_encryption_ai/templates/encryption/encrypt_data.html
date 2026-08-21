@@ -1,0 +1,191 @@
+{% extends 'base/base.html' %}
+{% load crispy_forms_tags static %}
+
+{% block title %}Chaotic Encryption{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-gradient-success text-white text-center py-4">
+                <i class="fas fa-shield-alt fa-3x mb-3"></i>
+                <h3 class="mb-0">Chaotic Encryption Engine</h3>
+                <p class="mb-0 opacity-90">Secure your data with AI-generated chaotic keys</p>
+            </div>
+
+            <div class="card-body p-5">
+
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+               <form method="post">
+    {% csrf_token %}
+    {{ form|crispy }}
+
+    <!-- Selected Algorithm -->
+    <input type="hidden" name="algorithm" id="algorithm" value="chaos">
+
+    <button type="submit" class="btn btn-success btn-lg w-100 mt-3 shadow-lg">
+        <i class="fas fa-lock me-2"></i>🔒 Encrypt Data
+    </button>
+</form>
+
+                <!-- Successfully Encrypted Data Display -->
+                {% if success and encrypted_data %}
+                <div class="mt-5 p-4 rounded-3 bg-success bg-opacity-10 border border-success">
+                    <h5 class="text-success mb-3">
+                        <i class="fas fa-check-circle me-2"></i>Encryption Successful!
+                    </h5>
+                    
+                    <div class="mb-4">
+                        <p class="text-dark mb-2"><strong>Original Data:</strong></p>
+                        <div class="p-3 bg-white rounded border" style="word-break: break-word; max-height: 200px; overflow-y: auto;">
+                            <code>{{ original_data }}</code>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-dark mb-2"><strong>Encrypted Data (Base64):</strong></p>
+                        <div class="p-3 bg-white rounded border" id="encryptedDataBox" style="word-break: break-all; max-height: 250px; overflow-y: auto; font-family: monospace; font-size: 0.85rem;">
+                            {{ encrypted_data }}
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-success mt-2" onclick="copyToClipboard()">
+                            <i class="fas fa-copy me-1"></i>Copy Encrypted Data
+                        </button>
+                    </div>
+                    
+                    <div class="alert alert-light border mb-4">
+                        <p class="mb-2 text-dark"><strong>🔑 Key Used:</strong></p>
+                        <p class="mb-0">{{ key_used.get_key_type_display }} (ID: {{ key_used.id|truncatechars:16 }})</p>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'encryption:encrypt_data' %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-arrow-left me-2"></i>Encrypt Another
+                        </a>
+                        <a href="{% url 'encryption:decrypt_data' %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-unlock-alt me-2"></i>Decrypt Data
+                        </a>
+                        <a href="{% url 'core:dashboard' %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-home me-2"></i>Dashboard
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+                <div class="mt-4 p-3 rounded-3 bg-light border">
+                    <h5 class="mb-3">Encryption Flow (Steps 1–7)</h5>
+                    <ol class="ps-3">
+                        <li><strong>Input Data</strong>: Enter message text for encryption.</li>
+                        <li><strong>AI Key</strong>: System uses AI random key generation (digital/chaos).</li>
+                        <li><strong>Chaotic Signal</strong>: Chaos map + optical feedback simulated in algorithmic key generation.</li>
+                        <li><strong>Modulation</strong>: Message XOR with key and Base64 encoded output.</li>
+                        <li><strong>Transmission</strong>: Encrypted payload saved in logs and shown in monitoring.</li>
+                        <li><strong>Synchronization</strong>: Matching key lookup and status in logs.</li>
+                        <li><strong>Decryption</strong>: Encoded output can be reversed with the same key.</li>
+                    </ol>
+                </div>
+
+                <!-- Algorithm Cards -->
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <button type="button"
+                                class="algorithm-card text-center p-4 bg-light rounded-3 shadow-sm w-100"
+                                data-algo="chaos">
+                            <i class="fas fa-brain fa-2x text-primary mb-3"></i>
+                            <h6>AI Chaos Algorithm</h6>
+                            <small class="text-muted">Logistic map (r=3.99)</small>
+                        </button>
+                    </div>
+
+                    <div class="col-md-6">
+                        <button type="button"
+                                class="algorithm-card text-center p-4 bg-light rounded-3 shadow-sm w-100"
+                                data-algo="xor">
+                            <i class="fas fa-lock fa-2x text-success mb-3"></i>
+                            <h6>Real-time XOR</h6>
+                            <small class="text-muted">Base64 encoded output</small>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div id="algorithmDetails"
+                             class="alert alert-info d-none"
+                             role="alert">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+function copyToClipboard() {
+    const encryptedBox = document.getElementById('encryptedDataBox');
+    if (encryptedBox) {
+        const text = encryptedBox.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('✅ Encrypted data copied to clipboard!');
+        }).catch(err => {
+            alert('❌ Failed to copy: ' + err);
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    const cards = document.querySelectorAll('.algorithm-card');
+    const details = document.getElementById('algorithmDetails');
+    const algoInput = document.getElementById('algorithm');
+
+    if (!cards.length || !details) return;
+
+    function handleClick(btn){
+
+        cards.forEach(c => {
+            c.classList.remove('border','border-primary','bg-opacity-10');
+        });
+
+        btn.classList.add('border','border-primary','bg-opacity-10');
+
+        const algo = btn.dataset.algo;
+
+        if(algoInput){
+            algoInput.value = algo;
+        }
+
+        if(algo === 'chaos'){
+            details.classList.remove('d-none','alert-success');
+            details.classList.add('alert-info');
+            details.innerHTML =
+            "<strong>AI Chaos Algorithm:</strong> Logistic map chaotic generator (r=3.99) used to generate unpredictable key bits.";
+        }
+        else{
+            details.classList.remove('d-none','alert-info');
+            details.classList.add('alert-success');
+            details.innerHTML =
+            "<strong>Real-time XOR:</strong> Message bytes XORed with the key stream and encoded using Base64.";
+        }
+    }
+
+    cards.forEach(btn=>{
+        btn.addEventListener('click', ()=> handleClick(btn));
+    });
+
+    handleClick(cards[0]);
+
+});
+</script>
+{% endblock %}

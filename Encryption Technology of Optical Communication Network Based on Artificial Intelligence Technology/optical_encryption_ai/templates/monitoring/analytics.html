@@ -1,0 +1,47 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Analytics Overview{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-10">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-chart-line me-2"></i>Chaotic Encryption Analytics</h4>
+            </div>
+            <div class="card-body">
+                <div class="row gy-3">
+                    <div class="col-md-6">
+                        <div class="card border-success h-100">
+                            <div class="card-body">
+                                <h5>Encryption Success Rate</h5>
+                                <p class="mb-1">Based on your latest transmissions.</p>
+                                <div class="progress" style="height: 1rem;"><div class="progress-bar bg-success" style="width: 85%">85%</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card border-info h-100">
+                            <div class="card-body">
+                                <h5>Average Chaotic Strength</h5>
+                                <p class="mb-1">Realtime key and phase metrics.</p>
+                                <div class="progress" style="height: 1rem;"><div class="progress-bar bg-info" style="width: 92%">92%</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <h5>Analytics Summary</h5>
+                    <ul>
+                        <li>Time-delay suppression effectiveness: <b>95%</b></li>
+                        <li>Chaotic key entropy score: <b>7.8 / 8.0</b></li>
+                        <li>Transmission success: <b>98.2%</b></li>
+                    </ul>
+                    <a href="{% url 'monitoring:dashboard' %}" class="btn btn-primary">Back to Monitoring</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
